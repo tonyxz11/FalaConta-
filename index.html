@@ -1,0 +1,208 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#102744">
+<title>FalaConta</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700;800&family=Space+Grotesk:wght@500;600;700&display=swap');
+:root{
+ --navy:#071426;--navy2:#0b1d35;--navy3:#102846;--navy4:#17385d;
+ --white:#f7faff;--ink:#eaf1fb;--muted:#9aacc4;--line:#203a59;
+ --surface:#0c2039;--surface2:#102844;--field:#f7faff;--field-ink:#10233d;
+ --shadow:0 14px 36px rgba(0,0,0,.22);
+}
+*{box-sizing:border-box;margin:0;padding:0;font-family:'DM Sans',Inter,ui-sans-serif,system-ui,-apple-system,'Segoe UI',sans-serif}
+html{min-height:100%;background:var(--navy)}
+body{min-height:100vh;background:radial-gradient(ellipse at 50% -18%,#1b3d63 0%,#0b2039 38%,#071426 76%);color:var(--ink);padding:20px 14px 30px;letter-spacing:-.01em}
+.container{max-width:740px;margin:0 auto}
+header{text-align:center;padding:12px 0 20px}
+header h1{font-family:'Space Grotesk','DM Sans',sans-serif;font-size:clamp(32px,6vw,42px);font-weight:700;letter-spacing:-1.8px;color:#fff}
+header p{color:#a9bbd2;font-size:13px;margin-top:5px;letter-spacing:.015em}
+.card{background:linear-gradient(145deg,rgba(17,43,72,.98),rgba(10,29,51,.98));border:1px solid rgba(128,164,204,.19);border-radius:16px;padding:17px;margin-bottom:13px;box-shadow:var(--shadow)}
+.total{text-align:center}
+.total p{font-size:11px;color:#a9bbd2;font-weight:600;letter-spacing:.11em;text-transform:uppercase}
+.total h2{font-family:'Space Grotesk',sans-serif;font-size:30px;font-weight:700;letter-spacing:-1px;color:#fff;margin:7px 0 4px;font-variant-numeric:tabular-nums}
+.general-total{background:linear-gradient(125deg,#15385e 0%,#0e2949 55%,#0a1d35 100%);border:1px solid rgba(160,194,232,.28);position:relative;overflow:hidden}
+.general-total:before{content:'';position:absolute;inset:0 auto 0 0;width:4px;background:#f4f8ff}
+.nav{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:13px;padding:5px;border:1px solid rgba(128,164,204,.17);border-radius:13px;background:#08192d}
+.nav button{background:transparent;color:#b8c8dc;border:1px solid transparent;border-radius:9px;padding:12px 7px;font-size:13px;font-weight:700;cursor:pointer;transition:background .18s ease,color .18s ease,border-color .18s ease}
+.nav button.active{background:#f5f8fd;color:#0a1d35;border-color:#fff;box-shadow:0 3px 12px rgba(0,0,0,.18)}
+.page{display:none}.page.active{display:block}
+h3{font-family:'Space Grotesk','DM Sans',sans-serif;font-size:17px;font-weight:600;letter-spacing:-.35px;color:#f6f9ff;margin-bottom:10px}
+.field-label{display:block;font-size:12px;font-weight:700;color:#c2d0e1;margin:12px 0 6px;letter-spacing:.025em}
+input,select{display:block;width:100%;padding:12px 13px;border:1px solid #d4dfed;border-radius:10px;background:var(--field);color:var(--field-ink);font-size:15px;min-height:45px;outline:none;transition:box-shadow .18s,border-color .18s}
+input::placeholder{color:#8797aa}
+input:focus,select:focus{border-color:#8caed4;box-shadow:0 0 0 3px rgba(151,185,222,.2)}
+button{font-family:inherit}
+.action{width:100%;padding:13px;margin-top:14px;background:#f5f8fd;border:1px solid #fff;border-radius:10px;font-weight:800;cursor:pointer;color:#0a1d35;font-size:14px;letter-spacing:.01em;transition:transform .16s,background .16s}
+.action:hover,.nav button:hover{filter:brightness(1.08)}.action:active,.mic:active{transform:scale(.99)}
+.mic-actions{display:flex;justify-content:center;gap:9px;margin:13px 0 9px}
+.mic{min-width:140px;padding:13px 19px;border-radius:10px;border:1px solid #f5f8fd;background:#f5f8fd;color:#0a1d35;font-size:14px;font-weight:800;cursor:pointer;transition:transform .16s,filter .16s}
+.mic.stop{background:#19395c;border-color:#7895b7;color:#fff}
+#status{text-align:center;color:#a9bbd2;font-size:13px;min-height:19px;line-height:1.5}
+#status.active{color:#fff;font-weight:800}
+#transcript{color:#dce9f8;text-align:center;margin-top:9px;min-height:18px;font-size:13px;overflow-wrap:anywhere;line-height:1.5}
+.hint{color:#9aacc4;font-size:12px;text-align:center;margin-top:9px;line-height:1.55}
+.item{background:rgba(5,19,35,.55);border:1px solid #25415f;border-radius:12px;padding:13px;margin-top:10px}
+.item-top{display:flex;justify-content:space-between;gap:10px;align-items:flex-start}
+.item small{color:#a9bbd2;display:block;margin-top:5px;font-size:12px;overflow-wrap:anywhere}
+.item strong{font-family:'Space Grotesk',sans-serif;color:#fff;white-space:nowrap;font-size:16px}
+.item button{background:#173657;color:#edf4ff;border:1px solid #345779;padding:8px 11px;border-radius:8px;margin:10px 6px 0 0;cursor:pointer;font-weight:700;font-size:12px}
+.item button:hover{background:#21466e}
+.item .paid{color:#c7d7e9;font-size:12px;font-weight:600;margin-top:8px}
+.empty{text-align:center;color:#a9bbd2;padding:19px 8px;font-size:13px}
+.hidden{display:none!important}
+@media(max-width:480px){body{padding:12px 9px 22px}.card{padding:14px;margin-bottom:10px;border-radius:13px}header{padding:7px 0 15px}header h1{font-size:32px}.total h2{font-size:27px}.nav{gap:4px;padding:4px}.nav button{font-size:11px;padding:11px 3px}.item-top{gap:6px}.item strong{font-size:14px}.mic{min-width:0;flex:1;padding:12px 10px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{scroll-behavior:auto!important;transition:none!important}}
+</style>
+</head>
+<body>
+<div class="container">
+<header><h1>FalaConta</h1><p>Suas contas organizadas de forma simples.</p></header>
+<div class="card total general-total"><p>TOTAL GERAL PENDENTE</p><h2 id="grandTotal">R$ 0,00</h2><p id="grandCount">0 contas pendentes</p></div>
+<nav class="nav" aria-label="Estabelecimentos">
+<button type="button" class="active" data-page="padaria" onclick="openPage('padaria',this)">Seu Ramos</button>
+<button type="button" data-page="farmacia" onclick="openPage('farmacia',this)">Farmácia da Domy</button>
+<button type="button" data-page="outros" onclick="openPage('outros',this)">Outros</button>
+</nav>
+<section class="page active" id="padaria"><div class="card total"><h3>Padaria do Seu Ramos</h3><p>Total pendente</p><h2 id="total-padaria">R$ 0,00</h2><p id="count-padaria">0 contas pendentes</p></div></section>
+<section class="page" id="farmacia"><div class="card total"><h3>Farmácia da Domy</h3><p>Total pendente</p><h2 id="total-farmacia">R$ 0,00</h2><p id="count-farmacia">0 contas pendentes</p></div></section>
+<section class="page" id="outros"><div class="card total"><h3>Outros estabelecimentos</h3><p>Total pendente</p><h2 id="total-outros">R$ 0,00</h2><p id="count-outros">0 contas pendentes</p></div></section>
+<div class="card">
+<h3 style="text-align:center">Registro por voz</h3>
+<div class="mic-actions"><button type="button" class="mic" id="mic" onclick="toggleListening()">Começar a ouvir</button><button type="button" class="mic stop hidden" id="stopMic" onclick="stopListening()">Parar</button></div>
+<p id="status" aria-live="polite">Toque em “Começar a ouvir” e fale. Para encerrar, aperte “Parar”.</p>
+<p id="transcript" aria-live="polite"></p>
+<p class="hint">Exemplo: “Comprei refrigerante e biscoito por 12 reais no Seu Ramos”. A conta só será criada depois que você apertar “Salvar conta”.</p>
+</div>
+<div class="card">
+<h3>Registrar manualmente</h3>
+<label class="field-label" for="placeSelect">Estabelecimento</label>
+<select id="placeSelect" onchange="updatePlaceField()"><option value="padaria">Padaria do Seu Ramos</option><option value="farmacia">Farmácia da Domy</option><option value="outros">Outros estabelecimentos</option></select>
+<input id="placeCustom" class="hidden" type="text" placeholder="Digite o nome do estabelecimento" aria-label="Nome de outro estabelecimento">
+<label class="field-label" for="description">Produtos comprados</label><input id="description" type="text" placeholder="Ex.: pão, leite e café">
+<label class="field-label" for="amount">Valor total (R$)</label><input id="amount" type="number" step="0.01" min="0.01" inputmode="decimal" placeholder="0,00">
+<label class="field-label" for="date">Data da compra</label><input id="date" type="date">
+<button class="action" type="button" onclick="addAccount()">Salvar conta</button>
+</div>
+<div class="card"><h3>Contas do estabelecimento selecionado</h3><div id="accounts"></div></div>
+</div>
+<script>
+'use strict';
+const STORAGE_KEY='falaconta_v2';
+const places={padaria:'Padaria do Seu Ramos',farmacia:'Farmácia da Domy',outros:'Outros'};
+function loadAccounts(){try{const raw=localStorage.getItem(STORAGE_KEY);const parsed=raw?JSON.parse(raw):[];return Array.isArray(parsed)?parsed:[]}catch(error){console.error('Não foi possível ler os registros locais:',error);alert('Não foi possível ler os registros salvos. Os dados originais foram preservados.');return []}}
+let accounts=loadAccounts();let currentPage='padaria';
+function money(value){return Number(value||0).toLocaleString('pt-BR',{style:'currency',currency:'BRL'})}
+function todayISO(){const d=new Date();return `${d.getFullYear()}-${String(d.getMonth()+1).padStart(2,'0')}-${String(d.getDate()).padStart(2,'0')}`}
+function save(){try{localStorage.setItem(STORAGE_KEY,JSON.stringify(accounts));render()}catch(error){console.error(error);alert('Não foi possível salvar no armazenamento local do navegador.')}}
+function categoryFor(place,category){if(['padaria','farmacia','outros'].includes(category))return category;const p=String(place||'').toLocaleLowerCase('pt-BR');if(p.includes('ramos')||p.includes('padaria'))return 'padaria';if(p.includes('domy')||p.includes('farm'))return 'farmacia';return 'outros'}
+function openPage(page,button){if(!places[page])return;currentPage=page;document.querySelectorAll('.page').forEach(el=>el.classList.toggle('active',el.id===page));document.querySelectorAll('.nav button').forEach(el=>el.classList.toggle('active',el.dataset.page===page));document.getElementById('placeSelect').value=page;updatePlaceField();render()}
+function updatePlaceField(){const select=document.getElementById('placeSelect');const custom=document.getElementById('placeCustom');custom.classList.toggle('hidden',select.value!=='outros');if(select.value!=='outros')custom.value='';currentPage=select.value;document.querySelectorAll('.page').forEach(el=>el.classList.toggle('active',el.id===currentPage));document.querySelectorAll('.nav button').forEach(el=>el.classList.toggle('active',el.dataset.page===currentPage));render()}
+function addAccount(data=null){const category=data?.category||document.getElementById('placeSelect').value;const place=data?.place||(category==='outros'?document.getElementById('placeCustom').value.trim():places[category]);const description=(data?.description??document.getElementById('description').value).trim();const amount=Number(data?.amount??document.getElementById('amount').value);const date=data?.date||document.getElementById('date').value||todayISO();if(!place||!Number.isFinite(amount)||amount<=0){alert('Informe um estabelecimento e um valor válido.');return false}accounts.unshift({id:Date.now()+Math.random(),category,place,description:description||'Compra',amount,paid:0,date});save();document.getElementById('description').value='';document.getElementById('amount').value='';document.getElementById('date').value='';if(category==='outros')document.getElementById('placeCustom').value='';setStatus('Conta salva.');return true}
+function pay(id){const account=accounts.find(a=>a.id===id);if(!account)return;const remaining=Math.max(0,Number(account.amount)-Number(account.paid||0));const answer=prompt('Quanto você pagou? Falta '+money(remaining));if(answer===null)return;const value=Number(answer.trim().replace(',','.'));if(!Number.isFinite(value)||value<=0||value>remaining+0.001){alert('Digite um valor válido, até '+money(remaining));return}account.paid=Number(account.paid||0)+value;save()}
+function removeAccount(id){if(!confirm('Deseja excluir esta conta?'))return;accounts=accounts.filter(a=>a.id!==id);save()}
+function render(){let grandTotal=0,grandCount=0;Object.keys(places).forEach(category=>{const filtered=accounts.filter(a=>categoryFor(a.place,a.category)===category);const total=filtered.reduce((sum,a)=>sum+Math.max(0,Number(a.amount||0)-Number(a.paid||0)),0);const pending=filtered.filter(a=>Number(a.amount||0)-Number(a.paid||0)>0.001).length;document.getElementById('total-'+category).textContent=money(total);document.getElementById('count-'+category).textContent=pending+(pending===1?' conta pendente':' contas pendentes');grandTotal+=total;grandCount+=pending});document.getElementById('grandTotal').textContent=money(grandTotal);document.getElementById('grandCount').textContent=grandCount+(grandCount===1?' conta pendente':' contas pendentes');const list=document.getElementById('accounts');list.replaceChildren();const filtered=accounts.filter(a=>categoryFor(a.place,a.category)===currentPage);if(!filtered.length){const empty=document.createElement('div');empty.className='empty';empty.textContent='Nenhuma conta registrada neste estabelecimento.';list.append(empty);return}filtered.forEach(a=>{const remaining=Math.max(0,Number(a.amount||0)-Number(a.paid||0));const item=document.createElement('div');item.className='item';const top=document.createElement('div');top.className='item-top';const info=document.createElement('div');const name=document.createElement('b');name.textContent=a.place||'Estabelecimento';const desc=document.createElement('small');desc.textContent=a.description||'Compra';const date=document.createElement('small');date.textContent='Data: '+formatDate(a.date);info.append(name,desc,date);const value=document.createElement('strong');value.textContent=money(remaining);top.append(info,value);item.append(top);const status=document.createElement('small');status.className='paid';status.textContent=remaining<=0.001?'Conta paga':'Pago: '+money(a.paid||0)+' | Falta: '+money(remaining);item.append(status);if(remaining>0.001){const payButton=document.createElement('button');payButton.type='button';payButton.textContent='Registrar pagamento';payButton.onclick=()=>pay(a.id);item.append(payButton)}const deleteButton=document.createElement('button');deleteButton.type='button';deleteButton.textContent='Excluir';deleteButton.onclick=()=>removeAccount(a.id);item.append(deleteButton);list.append(item)})}
+function formatDate(value){if(!value)return 'Não informada';const m=String(value).match(/^(\d{4})-(\d{2})-(\d{2})$/);return m?`${m[3]}/${m[2]}/${m[1]}`:String(value)}
+
+// Reconhecimento de voz: mantém a sessão ativa e reinicia automaticamente caso o serviço
+// do navegador encerre um trecho. Os resultados só são interpretados ao pressionar Parar.
+const SpeechRecognition=window.SpeechRecognition||window.webkitSpeechRecognition;let recognition=null;let listening=false;let manuallyStopped=false;let restartTimer=null;let voiceChunks=[];let voiceInterim='';
+function setStatus(message,active=false){const el=document.getElementById('status');el.textContent=message;el.classList.toggle('active',active)}
+function updateMicUI(){document.getElementById('mic').classList.toggle('hidden',listening);document.getElementById('stopMic').classList.toggle('hidden',!listening);document.getElementById('stopMic').classList.toggle('stop',listening);document.getElementById('status').classList.toggle('active',listening)}
+function createRecognition(){if(!SpeechRecognition)return null;const rec=new SpeechRecognition();rec.lang='pt-BR';rec.continuous=true;rec.interimResults=true;rec.onstart=()=>{if(listening)setStatus('MICROFONE ATIVO — estou ouvindo. Aperte “Parar” quando terminar.',true)};rec.onresult=event=>{let interim='';for(let i=event.resultIndex;i<event.results.length;i++){const result=event.results[i];const spoken=result[0].transcript.trim();if(result.isFinal&&spoken){voiceChunks.push(spoken)}else if(spoken){interim+=spoken+' '}}voiceInterim=interim;document.getElementById('transcript').textContent=[voiceChunks.join(' '),voiceInterim].filter(Boolean).join(' ')};rec.onerror=event=>{if(event.error==='not-allowed'||event.error==='service-not-allowed'){listening=false;manuallyStopped=true;updateMicUI();setStatus('Permissão do microfone negada. Autorize o microfone no navegador.');return}if(event.error!=='no-speech'&&event.error!=='aborted')setStatus('Problema no reconhecimento: '+event.error+'. Tentando manter a escuta...',true)};rec.onend=()=>{if(listening&&!manuallyStopped){clearTimeout(restartTimer);restartTimer=setTimeout(()=>{if(listening&&!manuallyStopped){try{recognition.start()}catch(e){/* o navegador pode ainda estar encerrando a sessão */restartTimer=setTimeout(()=>{if(listening&&!manuallyStopped)try{recognition.start()}catch(_){}},500)}}},250)}else if(manuallyStopped&&listening){listening=false;updateMicUI();finalizeVoice()}};return rec}
+function toggleListening(){if(listening){stopListening();return}if(!SpeechRecognition){alert('Este navegador não oferece reconhecimento de voz. Abra o FalaConta no Google Chrome e permita o acesso ao microfone.');return}voiceChunks=[];voiceInterim='';manuallyStopped=false;document.getElementById('transcript').textContent='';listening=true;updateMicUI();recognition=createRecognition();try{recognition.start();setStatus('Iniciando o microfone...',true)}catch(error){listening=false;updateMicUI();setStatus('Não foi possível iniciar. Verifique a permissão do microfone e tente novamente.')}}
+function stopListening(){if(!listening)return;manuallyStopped=true;clearTimeout(restartTimer);setStatus('Encerrando a gravação e processando a fala...');try{recognition.stop();setTimeout(()=>{if(manuallyStopped&&listening){listening=false;updateMicUI();finalizeVoice()}},900)}catch(error){listening=false;updateMicUI();finalizeVoice()}}
+function finalizeVoice(){const spoken=[voiceChunks.join(' ').trim(),(voiceInterim||'').trim()].filter(Boolean).join(' ').trim();if(!spoken){setStatus('Nenhuma fala reconhecida. Você pode tentar novamente.');return}document.getElementById('transcript').textContent=spoken;processVoice(spoken)}
+
+const numberWords={zero:0,um:1,uma:1,dois:2,duas:2,tres:3,três:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10,onze:11,doze:12,treze:13,catorze:14,quatorze:14,quinze:15,dezesseis:16,dezessete:17,dezoito:18,dezenove:19,vinte:20,trinta:30,quarenta:40,cinquenta:50,sessenta:60,setenta:70,oitenta:80,noventa:90,cem:100,cento:100};
+function parseSpokenNumber(raw){
+ const s=String(raw).toLocaleLowerCase('pt-BR').trim();
+ if(/^\d/.test(s)){const n=s.replace(/\.(?=\d{3}(?:\D|$))/g,'').replace(',','.');return Number(n)}
+ const units={zero:0,um:1,uma:1,primeiro:1,primeira:1,dois:2,duas:2,tres:3,quatro:4,cinco:5,seis:6,sete:7,oito:8,nove:9,dez:10,onze:11,doze:12,treze:13,catorze:14,quatorze:14,quinze:15,dezesseis:16,dezessete:17,dezoito:18,dezenove:19,vinte:20,trinta:30,quarenta:40,cinquenta:50,sessenta:60,setenta:70,oitenta:80,noventa:90,cem:100};
+ const normalized=s.replace(/tr[eê]s/g,'tres');let total=0;
+ normalized.split(/\s+e\s+/).forEach(part=>{const v=units[part.trim()];if(Number.isFinite(v))total+=v});
+ return total;
+}
+function extractAmount(text){
+ // Retira datas antes de procurar dinheiro: o ano nunca pode virar valor.
+ let t=String(text).replace(/\b\d{1,2}[/.\-]\d{1,2}(?:[/.\-]\d{2,4})?\b/g,' ')
+  .replace(/\b(?:dia\s+)?(?:primeir[oa]|\d{1,2})\s+(?:de|do|da)\s+(?:m[eê]s\s+)?(?:janeiro|fevereiro|mar[cç]o|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro|\d{1,2})(?:\s+de\s+\d{4})?\b/gi,' ')
+  .replace(/\b(?:de|do ano de)\s+20\d{2}\b/gi,' ');
+ const cents=t.match(/\b(\d+)\s+reais?\s+e\s+(\d+)\s+centavos\b/i);
+ if(cents){const value=Number(cents[1])+Number(cents[2])/100;if(value>0)return {value,match:cents[0]};}
+ const wordCents=t.match(/\b([a-záàâãéèêíïóôõöúç]+(?:\s+e\s+[a-záàâãéèêíïóôõöúç]+)*)\s+reais?\s+e\s+([a-záàâãéèêíïóôõöúç]+(?:\s+e\s+[a-záàâãéèêíïóôõöúç]+)*)\s+centavos\b/i);
+ if(wordCents){const value=parseSpokenNumber(wordCents[1])+parseSpokenNumber(wordCents[2])/100;if(value>0)return {value,match:wordCents[0]};}
+ const patterns=[
+  /r\$\s*(\d{1,3}(?:\.\d{3})*(?:,\d{1,2})?|\d+(?:[.,]\d{1,2})?)/i,
+  /\b(\d{1,3}(?:\.\d{3})*,\d{1,2}|\d+,\d{1,2})\b/i,
+  /\b(\d+(?:[.,]\d{1,2})?)\s*(?:reais|real)\b/i,
+  /\b(?:por|custou|valor(?:\s+total)?(?:\s+do\s+\w+){0,5}\s+foi|foi|no valor de)\s+(\d+(?:[.,]\d{1,2})?)\b/i,
+  /\b(um|uma|dois|duas|tr[eê]s|quatro|cinco|seis|sete|oito|nove|dez|onze|doze|treze|catorze|quatorze|quinze|dezesseis|dezessete|dezoito|dezenove|vinte|trinta|quarenta|cinquenta|sessenta|setenta|oitenta|noventa|cem)(?:\s+e\s+(?:um|uma|dois|duas|tr[eê]s|quatro|cinco|seis|sete|oito|nove))?\s*(?:reais|real)\b/i
+ ];
+ for(const re of patterns){const m=t.match(re);if(!m)continue;const value=parseSpokenNumber(m[1]);if(Number.isFinite(value)&&value>0&&value<100000000)return {value,match:m[0]};}
+ // Valores por extenso com centavos, por exemplo: doze reais e noventa e nove centavos.
+ const words=t.match(/\b([a-záàâãéèêíïóôõöúç]+(?:\s+e\s+[a-záàâãéèêíïóôõöúç]+)*)\s+reais?\s+e\s+([a-záàâãéèêíïóôõöúç]+(?:\s+e\s+[a-záàâãéèêíïóôõöúç]+)*)\s+centavos\b/i);
+ if(words){const value=parseSpokenNumber(words[1])+parseSpokenNumber(words[2])/100;if(value>0)return {value,match:words[0]};}
+ return {value:0,match:''};
+}
+function parseDayWord(raw){const t=String(raw).toLocaleLowerCase('pt-BR').trim();if(/^(primeiro|primeira)$/i.test(t))return 1;if(/^\d{1,2}$/.test(t))return Number(t);const n=parseSpokenNumber(t);return Number.isFinite(n)&&n>=1&&n<=31?n:null}
+function extractDate(text){
+ const now=new Date();let day=null,month=now.getMonth()+1,year=now.getFullYear();const lower=String(text).toLocaleLowerCase('pt-BR');
+ const months={'janeiro':1,'fevereiro':2,'março':3,'marco':3,'abril':4,'maio':5,'junho':6,'julho':7,'agosto':8,'setembro':9,'outubro':10,'novembro':11,'dezembro':12};
+ const monthValue=v=>{if(!v)return null;const k=v.toLocaleLowerCase('pt-BR').replace(/^m[eê]s\s+/,'');return months[k]||(/^\d{1,2}$/.test(k)?Number(k):parseSpokenNumber(k))||null};
+ // Formas naturais: "dia primeiro do 12 de 2026", "dia 01 do mês 12".
+ let m=lower.match(/\bdia\s+(primeir[oa]|\d{1,2}|[a-záàâãéèêíïóôõöúç]+(?:\s+e\s+[a-záàâãéèêíïóôõöúç]+)?)\s+(?:do|de)\s+(?:m[eê]s\s+)?(janeiro|fevereiro|mar[cç]o|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro|\d{1,2})(?:\s+de\s+(\d{4}))?/i);
+ if(m){day=parseDayWord(m[1]);month=monthValue(m[2])||month;if(m[3])year=Number(m[3]);}
+ if(day===null){m=lower.match(/\bdia\s+(primeir[oa]|\d{1,2}|[a-záàâãéèêíïóôõöúç]+(?:\s+e\s+[a-záàâãéèêíïóôõöúç]+)?)(?:\s+de\s+(\d{4}))?/i);if(m){day=parseDayWord(m[1]);if(m[2])year=Number(m[2]);}}
+ if(day===null){m=lower.match(/\b(primeir[oa]|\d{1,2})\s+de\s+(janeiro|fevereiro|mar[cç]o|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro)(?:\s+de\s+(\d{4}))?/i);if(m){day=parseDayWord(m[1]);month=monthValue(m[2]);if(m[3])year=Number(m[3]);}}
+ const spokenMonth=lower.match(/\bm[eê]s\s+(janeiro|fevereiro|mar[cç]o|abril|maio|junho|julho|agosto|setembro|outubro|novembro|dezembro|\d{1,2})/i);if(spokenMonth)month=monthValue(spokenMonth[1])||month;
+ const spokenYear=lower.match(/\b(?:de|ano de)\s+(20\d{2})\b/i);if(spokenYear)year=Number(spokenYear[1]);
+ const numeric=lower.match(/\b(\d{1,2})[/.\-](\d{1,2})(?:[/.\-](\d{2,4}))?\b/);if(numeric){day=Number(numeric[1]);month=Number(numeric[2]);if(numeric[3])year=Number(numeric[3].length===2?'20'+numeric[3]:numeric[3]);}
+ if(day===null)return '';const max=new Date(year,month,0).getDate();if(!Number.isInteger(day)||day<1||day>max||month<1||month>12||year<1900||year>2200)return '';return `${year}-${String(month).padStart(2,'0')}-${String(day).padStart(2,'0')}`;
+}
+function cleanProducts(text){let s=text;
+// Preferir o trecho explicitamente introduzido por "comprei", "peguei" ou "levei".
+const productCue=/(?:eu\s+)?(?:comprei|peguei|levei|adquiri)\s+(.+)/i;const cue=s.match(productCue);if(cue)s=cue[1];
+// Cortar preço, estabelecimento, data e instruções que não são produtos.
+s=s.replace(/\b(?:por|no valor de|custou|total de)\b[\s\S]*$/i,' ');
+s=s.replace(/\b(?:no|na|em|do|da)\s+(?:padaria\s+do\s+seu\s+ramos|seu\s+ramos|padaria|farm[aá]cia\s+da\s+domy|farm[aá]cia|domy)\b[\s\S]*$/i,' ');
+s=s.replace(/\b(?:hoje|ontem|anteontem)?\s*,?\s*dia\s+\d{1,2}(?:\s+de\s+[a-zç]+)?(?:\s+de\s+\d{4})?\b/gi,' ');
+s=s.replace(/\b(?:anota|anote|registra|registre|lan[cç]a|por favor|hoje|ontem|anteontem|reais|real)\b/gi,' ');
+s=s.replace(/[.!?;]+/g,' ').replace(/^\s*(?:e|a[ií]|ent[aã]o)\s+/i,'').replace(/\s+/g,' ').trim();
+s=s.replace(/^(?:um|uma|uns|umas)\s+/i,'');
+s=s.replace(/\s+e\s+(?=(?:um|uma|uns|umas)\s+)/gi,', ');
+s=s.replace(/,\s*(?:um|uma|uns|umas)\s+/gi,', ');
+s=s.replace(/\b(?:um|uma|uns|umas)\s+/gi,'');
+s=s.replace(/\s*,\s*/g,', ').replace(/^(?:,\s*)+|(?:,\s*)+$/g,'').trim();
+return s}
+function processVoice(spoken){
+ const text=spoken.trim(),normalized=text.toLocaleLowerCase('pt-BR');
+ const amountInfo=extractAmount(text);let category='',place='';
+ if(/seu\s+ramos|padaria\s+do\s+seu\s+ramos|padaria\s+seu\s+ramos|\bpadaria\b/i.test(normalized)){category='padaria';place=places.padaria;}
+ else if(/farm[aá]cia\s+da\s+domy|\bdomy\b|\bfarm[aá]cia\b/i.test(normalized)){category='farmacia';place=places.farmacia;}
+ else {
+  const custom=text.match(/\b(?:no|na|em)\s+(?!seu\s+ramos|padaria|farm[aá]cia)([a-záàâãéèêíïóôõöúçñ0-9][\wáàâãéèêíïóôõöúçñ -]*?)(?=\s*,|\s+(?:eu\s+)?(?:comprei|peguei|levei|adquiri|por|paguei|hoje|ontem|dia|valor|custou)|[.!?]|$)/i);
+  if(custom){category='outros';place=custom[1].trim().replace(/[.,]+$/,'');}
+ }
+ if(!category){category=currentPage||'padaria';place=category==='outros'?'':places[category];}
+ const description=cleanProducts(text),date=extractDate(text);
+ const mentionsDate=/\b(?:hoje|ontem|anteontem|dia\s+(?:primeir[oa]|\d{1,2}|[a-záàâãéèêíïóôõöúç]+)|\d{1,2}\s+de\s+[a-zç]+|\d{1,2}[/.\-]\d{1,2})\b/i.test(text);
+ currentPage=category;document.getElementById('placeSelect').value=category;updatePlaceField();
+ if(category==='outros')document.getElementById('placeCustom').value=place;
+ document.getElementById('description').value=description;
+ document.getElementById('amount').value=amountInfo.value?amountInfo.value.toFixed(2):'';
+ document.getElementById('date').value=date||(mentionsDate?'':todayISO());
+ document.getElementById('transcript').textContent=text;
+ const missing=[];if(!place)missing.push('estabelecimento');if(!amountInfo.value)missing.push('valor');if(!description)missing.push('produtos');if(mentionsDate&&!date)missing.push('data inválida (verifique dia, mês e ano)');
+ setStatus(missing.length?'Confira e complete/corrija: '+missing.join(', ')+'. Nada foi salvo.':'Dados preenchidos. Confira e aperte “Salvar conta”.');
+}
+
+// Compatibilidade: mantém a chave e todos os registros antigos no localStorage.
+// Apenas apresenta categorias legadas por inferência do nome quando necessário.
+render();document.getElementById('date').value=todayISO();
+</script>
+</body>
+</html>
